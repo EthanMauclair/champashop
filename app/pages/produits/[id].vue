@@ -68,7 +68,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Product } from '~/types/dummyjson'
+import type { Product, ProductDetail } from '~/types/dummyjson'
+import { toProductDetail } from '~/utils/reviews'
 import { eurosToCents, formatCents } from '~/utils/money'
 import type { StockStatus } from '~/types/stock'
 import { getStockStatus } from '~/utils/stock'
@@ -85,9 +86,15 @@ if (!Number.isInteger(productId) || productId <= 0) {
   throw createError({ statusCode: 404, statusMessage: 'Produit introuvable', fatal: true })
 }
 
-const { data: product, error } = await useFetch<Product>(`${API_URL}/${productId}`, {
-  key: `product-${productId}`,
-})
+/*
+ * RGPD : l'adresse e-mail des auteurs d'avis est retirée dès la réponse de
+ * l'API. Tout ce qui est récupéré côté serveur est sérialisé dans le HTML
+ * (payload Nuxt) : ne pas l'afficher ne suffirait pas.
+ */
+const { data: product, error } = await useAsyncData<ProductDetail>(
+  `product-${productId}`,
+  async () => toProductDetail(await $fetch<Product>(`${API_URL}/${productId}`)),
+)
 
 /*
  * DummyJSON répond 404 pour un identifiant inexistant : on renvoie une vraie
