@@ -3,6 +3,25 @@
 Toutes les évolutions notables de ChampaShop sont listées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.0] - 2026-12-10
+
+Fonctionnalités de la semaine 3 : avis produits, tunnel de commande accessible, tests de bout en bout.
+
+### Ajouté
+- **F8 — Avis produits** : note moyenne, tri (plus récents, plus anciens, meilleure et moins bonne note) et filtre multiple reflétés dans l'URL (`?avis_tri=…&avis_notes=4,5`) sans appel réseau ni saut de page, histogramme de répartition en SVG « fait main » dont chaque barre est un bouton, pourcentages totalisant toujours 100 % (méthode du plus fort reste), jeu de test de 62 avis (#38).
+- **F9a — Fusion du panier** à la connexion : `mergeCarts` (plus grande quantité plafonnée au stock), lecture de `GET /carts/user/{id}`, catégorie et stock rechargés pour garder le moteur de promotions juste, message annoncé aux lecteurs d'écran (#39).
+- **F9b — Tunnel de commande en 5 étapes** : panier, connexion, coordonnées (pré-remplies, validation Zod en français), livraison et paiement fictif sans saisie de numéro, confirmation par `POST /carts/add` ; focus sur le titre de chaque étape, titre de page mis à jour, indicateur d'étapes `aria-current="step"`, récapitulatif d'erreurs focalisé, erreurs asynchrones annoncées (#40).
+- **Tests de bout en bout Playwright** sur le build de production (parcours invité → connexion → fusion → commande au clavier, identifiants invalides, avis) avec une fausse API DummyJSON déterministe ; job CI dédié ; seuil de couverture de 90 % aussi sur les fonctions de `promotions.ts` (#41).
+- **Accessibilité** : rapports Lighthouse mobile (`docs/lighthouse/`, script `npm run lighthouse`) et compte rendu `docs/accessibilite.md` (#42).
+- URL de l'API configurable (`NUXT_PUBLIC_API_BASE`) (#37).
+
+### Modifié
+- Le tunnel de commande fictif de la v0.2.0 (3 étapes, saisie de carte bancaire et PayPal) est remplacé par le tunnel en 5 étapes : le sujet interdit toute saisie de numéro de carte.
+- Le nom accessible du logo et du lien Panier est porté par le contenu (plus d'`aria-label` qui ne reprend pas le texte visible).
+
+### Sécurité et vie privée
+- L'adresse e-mail des auteurs d'avis est retirée dès la réponse de l'API : elle n'apparaît plus dans le HTML (payload Nuxt compris).
+
 ## [0.2.0] - 2026-10-12
 
 Fonctionnalités de la semaine 2 : comparateur, produits vus récemment et tunnel de commande.
@@ -47,5 +66,6 @@ Première version : socle du projet et fonctionnalités de la semaine 1.
 ### Remarques
 - La PR #13 a été mergée par erreur dans `main` au lieu de `develop` ; elle a été refaite vers `develop` (#14). Cette release réaligne `main` sur `develop`.
 
+[1.0.0]: https://github.com/EthanMauclair/champashop/releases/tag/v1.0.0
 [0.2.0]: https://github.com/EthanMauclair/champashop/releases/tag/v0.2.0
 [0.1.0]: https://github.com/EthanMauclair/champashop/releases/tag/v0.1.0
