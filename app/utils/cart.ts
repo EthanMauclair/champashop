@@ -186,3 +186,111 @@ export function toCartLines(items: CartItem[], products: Record<number, CartProd
   }
   return lines
 }
+
+/* ------------------------------------------------------------------ */
+/* Fusion du panier invité et du panier du compte (F9a)               */
+/* ------------------------------------------------------------------ */
+
+/** Lit un entier strictement positif venant d'une API (sinon null). */
+function toPositiveInteger(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null
+}
+
+/**
+ * Transforme la réponse de `GET /carts/user/{id}` en lignes de panier.
+ *
+ * La réponse vient du réseau : elle est lue avec prudence (`unknown`), les
+ * lignes invalides sont ignorées. Un compte peut avoir plusieurs paniers :
+ * toutes leurs lignes sont regroupées, et les quantités d'un même produit
+ * s'additionnent. Les paniers DummyJSON ne contiennent ni catégorie ni stock :
+ * le store les recharge depuis `/products/{id}` pour la fusion.
+ */
+export function parseAccountCart(raw: unknown): CartItem[] {
+  if (typeof raw !== 'object' || raw === null || !('carts' in raw) || !Array.isArray(raw.carts)) {
+    return []
+  }
+  let items: CartItem[] = []
+  for (const cart of raw.carts as unknown[]) {
+    if (typeof cart !== 'object' || cart === null || !('products' in cart) || !Array.isArray(cart.products)) {
+      continue
+    }
+    for (const line of cart.products as unknown[]) {
+      if (typeof line !== 'object' || line === null || !('id' in line) || !('quantity' in line)) {
+        continue
+      }
+      const productId = toPositiveInteger(line.id)
+      const quantity = toPositiveInteger(line.quantity)
+      if (productId !== null && quantity !== null) {
+        items = withQuantity(items, productId, findQuantity(items, productId) + quantity)
+      }
+    }
+  }
+  return items.slice(0, MAX_CART_LINES)
+}
+
+/** Plafonne une quantité au stock connu (stock inconnu : quantité inchangée). */
+function capToStock(quantity: number, stock: number | undefined): number {
+  return stock === undefined ? quantity : Math.min(quantity, Math.max(0, stock))
+}
+
+/**
+ * Fusionne le panier invité et le panier du compte à la connexion.
+ *
+ * - Produit présent des deux côtés : on garde la PLUS GRANDE des deux
+ *   quantités (pas leur somme : fusionner deux fois ne change rien), plafonnée
+ *   au stock.
+ * - Produit présent d'un seul côté : il est conservé (plafonné au stock s'il
+ *   est connu ; un produit dont le stock connu est 0 ne peut plus être commandé
+ *   et n'est pas gardé).
+ * - Un produit dont le stock est inconnu (absent de `stockById`) garde sa quantité.
+ * - Ordre : les produits de l'invité d'abord, puis ceux du compte.
+ * - Les doublons et quantités invalides d'une même liste sont ignorés ; aucune
+ *   des listes reçues n'est modifiée.
+ */
+export function mergeCarts(
+  guest: CartItem[],
+  account: CartItem[],
+  stockById: Record<number, number>,
+): CartItem[] {
+  const clean = (items: CartItem[]): CartItem[] =>
+    items.reduce<CartItem[]>((result, item) => {
+      if (!isPositiveInteger(item.productId) || !isPositiveInteger(item.quantity)) {
+        return result
+      }
+      return withQuantity(result, item.productId, findQuantity(result, item.productId) + item.quantity)
+    }, [])
+
+  const guestItems = clean(guest)
+  const accountItems = clean(account)
+
+  const merged: CartItem[] = []
+  for (const item of [...guestItems, ...accountItems]) {
+    if (merged.some(existing => existing.productId === item.productId)) {
+      continue
+    }
+    const biggest = Math.max(findQuantity(guestItems, item.productId), findQuantity(accountItems, item.productId))
+    const quantity = capToStock(biggest, stockById[item.productId])
+    if (quantity > 0) {
+      merged.push({ productId: item.productId, quantity })
+    }
+  }
+  return merged.slice(0, MAX_CART_LINES)
+}
+
+/**
+ * Message annoncé après la fusion, ou null si rien n'a changé.
+ * Compte les articles que le compte a APPORTÉS au panier de l'invité
+ * (produits nouveaux, ou quantités augmentées).
+ */
+export function describeMerge(guest: CartItem[], merged: CartItem[]): string | null {
+  const added = merged.reduce(
+    (sum, item) => sum + Math.max(0, item.quantity - findQuantity(guest, item.productId)),
+    0,
+  )
+  if (added === 0) {
+    return null
+  }
+  return added === 1
+    ? '1 article de votre compte a été ajouté à votre panier.'
+    : `${added} articles de votre compte ont été ajoutés à votre panier.`
+}

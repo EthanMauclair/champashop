@@ -1,7 +1,10 @@
 <template>
   <main class="container login-page">
+    <!-- Venu du tunnel de commande : la connexion est l'étape 2 sur 5. -->
+    <CheckoutSteps v-if="inCheckout" :current="2" class="login-page__steps" />
+
     <section class="login card" aria-labelledby="login-title">
-      <h1 id="login-title" class="login__title">Connexion</h1>
+      <h1 id="login-title" ref="titleRef" class="login__title" tabindex="-1">Connexion</h1>
       <p class="login__subtitle">Accédez à votre compte ChampaShop.</p>
 
       <p v-if="redirectedFromProtectedPage" class="notice login__notice" role="status">
@@ -76,18 +79,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useAuthStore } from '~/stores/auth'
+import { useCartStore } from '~/stores/cart'
 import { isUnauthorizedError, sanitizeRedirect } from '~/utils/auth'
+import { CHECKOUT_PATH, stepTitle } from '~/utils/checkout'
 
 const TEST_SESSION_MINUTES = 1
 const DEFAULT_SESSION_MINUTES = 30
 
 const route = useRoute()
 const auth = useAuthStore()
+const cart = useCartStore()
 
 const redirectTo = computed<string>(() => sanitizeRedirect(route.query.redirect))
 const redirectedFromProtectedPage = computed<boolean>(() => typeof route.query.redirect === 'string')
+const inCheckout = computed<boolean>(() => redirectTo.value.startsWith(CHECKOUT_PATH))
 
 // Déjà connecté : inutile d'afficher le formulaire.
 if (auth.isAuthenticated) {
@@ -116,12 +123,14 @@ async function onSubmit(): Promise<void> {
 
   pending.value = true
   try {
-    await auth.login({
+    const user = await auth.login({
       username: username.value,
       password: password.value,
       expiresInMins: shortSession.value ? TEST_SESSION_MINUTES : DEFAULT_SESSION_MINUTES,
     })
     password.value = ''
+    // F9a : le panier du compte est fusionné avec celui de l'invité (le message est annoncé par le layout).
+    await cart.mergeAccountCart(user.id)
     await navigateTo(redirectTo.value)
   }
   catch (error) {
@@ -134,8 +143,17 @@ async function onSubmit(): Promise<void> {
   }
 }
 
+// Focus sur le titre quand on arrive ici depuis le tunnel (navigation côté client).
+const titleRef = ref<HTMLHeadingElement | null>(null)
+const nuxtApp = useNuxtApp()
+onMounted(() => {
+  if (inCheckout.value && !nuxtApp.isHydrating) {
+    titleRef.value?.focus()
+  }
+})
+
 useSeoMeta({
-  title: 'Connexion',
+  title: () => (inCheckout.value ? stepTitle(2) : 'Connexion'),
   description: 'Connectez-vous à votre compte ChampaShop.',
   robots: 'noindex',
 })

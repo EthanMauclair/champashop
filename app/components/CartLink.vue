@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink to="/panier" class="cart-link" :aria-label="label">
+  <NuxtLink to="/panier" class="cart-link">
     <svg class="cart-link__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
       <path
         d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"
@@ -12,6 +12,8 @@
       <circle cx="10" cy="20" r="1.5" fill="currentColor" />
       <circle cx="17" cy="20" r="1.5" fill="currentColor" />
     </svg>
+    <!-- Nom accessible porté par le contenu (et non par un aria-label qui ne reprendrait pas le texte visible). -->
+    <span class="visually-hidden">{{ label }}</span>
     <span class="cart-link__label" aria-hidden="true">Panier</span>
     <span v-if="cart.itemCount > 0" class="cart-link__count" aria-hidden="true">{{ cart.itemCount }}</span>
   </NuxtLink>
@@ -38,15 +40,15 @@ const label = computed<string>(() => {
   padding: 0 var(--space-4);
   border-radius: var(--radius-full);
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-on-strong);
   font-weight: 600;
   text-decoration: none;
   transition: background-color var(--transition);
 }
 
 .cart-link:hover {
-  background: #000;
-  color: #fff;
+  background: var(--color-strong-hover);
+  color: var(--color-on-strong);
 }
 
 .cart-link__icon {
@@ -71,7 +73,7 @@ const label = computed<string>(() => {
   height: 22px;
   padding: 0 var(--space-1);
   border-radius: var(--radius-full);
-  background: #fff;
+  background: var(--color-on-strong);
   color: var(--color-text);
   font-size: var(--text-xs);
   font-weight: 700;

@@ -116,6 +116,18 @@ export function sanitizeRedirect(raw: unknown, fallback = DEFAULT_AUTH_REDIRECT)
   return value
 }
 
+/** Lit l'adresse d'une réponse de l'API (qui contient bien plus de champs : état, pays, coordonnées…). */
+function toUserAddress(raw: unknown): User['address'] {
+  if (typeof raw !== 'object' || raw === null) {
+    return undefined
+  }
+  const read = (key: string): string => {
+    const value = (raw as Record<string, unknown>)[key]
+    return typeof value === 'string' ? value : ''
+  }
+  return { address: read('address'), city: read('city'), postalCode: read('postalCode') }
+}
+
 /** Ne garde que les champs utilisateur utiles (la réponse de l'API en contient beaucoup plus). */
 export function toUser(data: User | LoginResponse): User {
   return {
@@ -126,5 +138,7 @@ export function toUser(data: User | LoginResponse): User {
     lastName: data.lastName,
     gender: data.gender,
     image: data.image,
+    phone: typeof data.phone === 'string' ? data.phone : undefined,
+    address: toUserAddress(data.address),
   }
 }

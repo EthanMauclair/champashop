@@ -1,11 +1,20 @@
 <template>
   <main class="container">
+    <!-- Étape 1 sur 5 du tunnel de commande -->
+    <CheckoutSteps :current="1" />
+
     <header class="page-header">
-      <h1 class="page-header__title">Mon panier</h1>
+      <h1 ref="titleRef" class="page-header__title" tabindex="-1">Mon panier</h1>
       <p v-if="cart.itemCount > 0" class="page-header__subtitle">
         {{ cart.itemCount }} article{{ cart.itemCount > 1 ? 's' : '' }}
       </p>
     </header>
+
+    <!-- Fusion avec le panier du compte (annoncée par le layout) -->
+    <p v-if="cart.mergeMessage" class="notice">
+      {{ cart.mergeMessage }}
+      <button type="button" class="btn btn--secondary btn--sm" @click="cart.dismissMergeMessage()">Fermer</button>
+    </p>
 
     <!-- Ajustements automatiques (stock baissé, produit supprimé…) -->
     <ul v-if="cart.notices.length" class="notice notices" role="status">
@@ -61,8 +70,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useCartStore } from '~/stores/cart'
+import { stepTitle } from '~/utils/checkout'
 
 const cart = useCartStore()
 
@@ -76,8 +86,17 @@ const { status, error, refresh } = await useAsyncData('cart-products', async () 
   return true
 })
 
+// Focus sur le titre quand on arrive ici depuis une autre page (retour du tunnel de commande).
+const titleRef = ref<HTMLHeadingElement | null>(null)
+const nuxtApp = useNuxtApp()
+onMounted(() => {
+  if (!nuxtApp.isHydrating) {
+    titleRef.value?.focus()
+  }
+})
+
 useSeoMeta({
-  title: 'Mon panier | ChampaShop',
+  title: stepTitle(1),
   description: 'Récapitulatif de votre panier ChampaShop : articles, remises appliquées, livraison et total.',
   robots: 'noindex, follow',
 })

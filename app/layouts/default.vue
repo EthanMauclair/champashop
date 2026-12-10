@@ -4,9 +4,10 @@
 
     <header class="site-header">
       <div class="site-header__inner">
-        <NuxtLink to="/" class="brand" aria-label="ChampaShop, accueil">
+        <NuxtLink to="/" class="brand">
           <span class="brand__mark" aria-hidden="true">C</span>
           <span class="brand__name">ChampaShop</span>
+          <span class="visually-hidden">, accueil</span>
         </NuxtLink>
 
         <nav aria-label="Navigation principale">
@@ -21,11 +22,15 @@
             <li v-else>
               <NuxtLink to="/connexion" class="nav__link">Connexion</NuxtLink>
             </li>
+            <li><ThemeToggle /></li>
             <li><CartLink /></li>
           </ul>
         </nav>
       </div>
     </header>
+
+    <!-- Annonce persistante (reste dans le DOM pendant la navigation) : fusion du panier à la connexion. -->
+    <p class="visually-hidden" role="status" aria-live="polite">{{ cart.mergeMessage }}</p>
 
     <div id="contenu" class="layout__content" tabindex="-1">
       <slot />
@@ -53,8 +58,10 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '~/stores/auth'
+import { useCartStore } from '~/stores/cart'
 
 const auth = useAuthStore()
+const cart = useCartStore()
 </script>
 
 <style scoped>
@@ -80,13 +87,13 @@ const auth = useAuthStore()
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-on-strong);
   font-weight: 600;
 }
 
 .skip-link:focus {
   top: var(--space-3);
-  color: #fff;
+  color: var(--color-on-strong);
 }
 
 /* ---- En-tête ---------------------------------------------------------- */
@@ -95,7 +102,7 @@ const auth = useAuthStore()
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgb(255 255 255 / 0.9);
+  background: var(--color-header-bg);
   backdrop-filter: saturate(180%) blur(12px);
   border-bottom: 1px solid var(--color-border);
 }
@@ -133,7 +140,7 @@ const auth = useAuthStore()
   height: 32px;
   border-radius: var(--radius-sm);
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-on-strong);
   font-size: var(--text-base);
 }
 

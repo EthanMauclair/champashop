@@ -160,7 +160,7 @@ const caption = computed<string>(() => {
   margin-left: var(--space-1);
   padding: 0 var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--color-success);
+  background: var(--color-solid-success);
   color: #fff;
   font-size: var(--text-xs);
   font-weight: 700;

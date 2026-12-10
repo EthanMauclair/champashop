@@ -155,7 +155,7 @@ import {
 } from '~/utils/catalog'
 import { useDebouncedCallback } from '~/composables/useDebouncedCallback'
 
-const API_URL = 'https://dummyjson.com/products'
+const API_URL = `${useApiBase()}/products`
 const SEARCH_DEBOUNCE_MS = 300
 
 const route = useRoute()

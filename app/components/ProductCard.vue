@@ -106,7 +106,7 @@ const discount = computed<number>(() => Math.round(props.product.discountPercent
   left: var(--space-3);
   padding: 2px var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--color-sale);
+  background: var(--color-solid-sale);
   color: #fff;
   font-size: var(--text-xs);
   font-weight: 700;

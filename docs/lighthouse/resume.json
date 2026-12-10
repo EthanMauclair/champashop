@@ -1,0 +1,104 @@
+{
+  "base": "http://localhost:3100",
+  "formFactor": "mobile",
+  "theme": "light",
+  "minScore": 95,
+  "steps": [
+    {
+      "name": "Accueil",
+      "mode": "navigation",
+      "url": "http://localhost:3100/",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Catalogue",
+      "mode": "navigation",
+      "url": "http://localhost:3100/produits",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Fiche produit (62 avis)",
+      "mode": "navigation",
+      "url": "http://localhost:3100/produits/1",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Fiche produit, avis filtrés",
+      "mode": "navigation",
+      "url": "http://localhost:3100/produits/1?avis_notes=4,5&avis_tri=note_desc",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Comparateur",
+      "mode": "navigation",
+      "url": "http://localhost:3100/comparer?ids=1,2,3",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Connexion",
+      "mode": "navigation",
+      "url": "http://localhost:3100/connexion",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Étape 1 - Panier",
+      "mode": "navigation",
+      "url": "http://localhost:3100/panier",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Étape 2 - Connexion (depuis le tunnel)",
+      "mode": "navigation",
+      "url": "http://localhost:3100/connexion?redirect=/commande",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Étape 3 - Coordonnées",
+      "mode": "snapshot",
+      "url": "http://localhost:3100/commande",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Étape 3 - Coordonnées (erreurs)",
+      "mode": "snapshot",
+      "url": "http://localhost:3100/commande",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Étape 4 - Livraison et paiement",
+      "mode": "snapshot",
+      "url": "http://localhost:3100/commande?etape=4",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    },
+    {
+      "name": "Étape 5 - Confirmation",
+      "mode": "snapshot",
+      "url": "http://localhost:3100/commande?etape=5",
+      "accessibilityScore": 100,
+      "failedAudits": [],
+      "failedElements": {}
+    }
+  ]
+}

@@ -80,7 +80,7 @@ import type { CatalogProduct } from '~/types/catalog'
 import type { Category, ProductsResponse } from '~/types/dummyjson'
 import { CATALOG_FIELDS } from '~/utils/catalog'
 
-const API_URL = 'https://dummyjson.com/products'
+const API_URL = `${useApiBase()}/products`
 const TOP_RATED_COUNT = 8
 
 const { data: categories } = await useFetch<Category[]>(`${API_URL}/categories`, {
@@ -121,7 +121,7 @@ useSeoMeta({
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
   background: var(--color-accent-soft);
-  color: var(--color-accent-hover);
+  color: var(--color-accent-text);
   font-size: var(--text-sm);
   font-weight: 600;
 }
