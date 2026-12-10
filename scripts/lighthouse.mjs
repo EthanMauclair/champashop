@@ -24,14 +24,18 @@ const BASE_URL = (process.env.LH_BASE_URL ?? 'http://localhost:3100').replace(/\
 const OUT_DIR = new URL('../docs/lighthouse/', import.meta.url)
 const CHROME = process.env.CHROME_PATH ?? '/usr/bin/google-chrome'
 const MIN_SCORE = 95
+// LH_THEME=dark : mesure le thème sombre (cookie `theme`) ; rapports suffixés « -sombre ».
+const THEME = process.env.LH_THEME === 'dark' ? 'dark' : 'light'
+const SUFFIX = THEME === 'dark' ? '-sombre' : ''
 
 mkdirSync(OUT_DIR, { recursive: true })
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] })
 const page = await browser.newPage()
+await page.setCookie({ name: 'theme', value: THEME, url: BASE_URL })
 
 const flow = await startFlow(page, {
-  name: 'ChampaShop - accessibilité (mobile)',
+  name: `ChampaShop - accessibilité (mobile, thème ${THEME === 'dark' ? 'sombre' : 'clair'})`,
   config: {
     extends: 'lighthouse:default',
     settings: {
@@ -118,8 +122,8 @@ const summary = result.steps.map((step) => {
   return { name: step.name, mode: step.lhr.gatherMode, url: step.lhr.finalDisplayedUrl, accessibilityScore: score, failedAudits: failed, failedElements }
 })
 
-writeFileSync(new URL('rapport-accessibilite.html', OUT_DIR), await flow.generateReport())
-writeFileSync(new URL('resume.json', OUT_DIR), `${JSON.stringify({ base: BASE_URL, formFactor: 'mobile', minScore: MIN_SCORE, steps: summary }, null, 2)}\n`)
+writeFileSync(new URL(`rapport-accessibilite${SUFFIX}.html`, OUT_DIR), await flow.generateReport())
+writeFileSync(new URL(`resume${SUFFIX}.json`, OUT_DIR), `${JSON.stringify({ base: BASE_URL, formFactor: 'mobile', theme: THEME, minScore: MIN_SCORE, steps: summary }, null, 2)}\n`)
 
 console.table(summary.map(({ name, mode, accessibilityScore, failedAudits }) => ({ name, mode, accessibilityScore, failedAudits: failedAudits.join(', ') })))
 await browser.close()

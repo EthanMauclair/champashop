@@ -197,7 +197,7 @@ useSeoMeta({
 }
 
 .product__category {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -240,7 +240,7 @@ useSeoMeta({
 .product__badge {
   padding: 2px var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--color-sale);
+  background: var(--color-solid-sale);
   color: #fff;
   font-size: var(--text-sm);
   font-weight: 700;

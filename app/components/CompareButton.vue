@@ -73,7 +73,7 @@ async function onToggle(): Promise<void> {
 .compare-button__toggle--on:hover:not(:disabled) {
   background: var(--color-accent-soft);
   border-color: var(--color-accent);
-  color: var(--color-accent-hover);
+  color: var(--color-accent-text);
 }
 
 .compare-button__message {

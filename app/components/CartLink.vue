@@ -40,15 +40,15 @@ const label = computed<string>(() => {
   padding: 0 var(--space-4);
   border-radius: var(--radius-full);
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-on-strong);
   font-weight: 600;
   text-decoration: none;
   transition: background-color var(--transition);
 }
 
 .cart-link:hover {
-  background: #000;
-  color: #fff;
+  background: var(--color-strong-hover);
+  color: var(--color-on-strong);
 }
 
 .cart-link__icon {
@@ -73,7 +73,7 @@ const label = computed<string>(() => {
   height: 22px;
   padding: 0 var(--space-1);
   border-radius: var(--radius-full);
-  background: #fff;
+  background: var(--color-on-strong);
   color: var(--color-text);
   font-size: var(--text-xs);
   font-weight: 700;

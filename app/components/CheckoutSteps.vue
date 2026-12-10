@@ -65,8 +65,8 @@ defineProps<{
 }
 
 .steps__item--done .steps__number {
-  background: var(--color-success);
-  border-color: var(--color-success);
+  background: var(--color-solid-success);
+  border-color: var(--color-solid-success);
   color: #fff;
 }
 
@@ -78,7 +78,7 @@ defineProps<{
 .steps__item--current .steps__number {
   background: var(--color-text);
   border-color: var(--color-text);
-  color: #fff;
+  color: var(--color-on-strong);
 }
 
 @media (max-width: 640px) {

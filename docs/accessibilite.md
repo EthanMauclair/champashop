@@ -35,6 +35,15 @@ Régénérer : `npm run build`, lancer l'application (voir « Reproduire » ci-d
   **instantané** (la page telle que l'utilisateur la voit, y compris le récapitulatif d'erreurs).
 - Seule la catégorie accessibilité est mesurée ici (c'est le critère du sujet).
 
+### Thème sombre
+
+Mêmes 12 pages et étapes, mesurées avec `LH_THEME=dark npm run lighthouse` : **100 partout**. Rapport :
+[`lighthouse/rapport-accessibilite-sombre.html`](lighthouse/rapport-accessibilite-sombre.html), résumé :
+[`lighthouse/resume-sombre.json`](lighthouse/resume-sombre.json). La première mesure avait donné 96 sur
+l'accueil (audit `color-contrast` : accent trop sombre pour du texte sur fond sombre, corrigé avec la variable
+`--color-accent-text`). Limites : le contraste n'est mesuré que sur les éléments visibles au moment de la
+mesure, et les états `:hover` n'ont pas été mesurés ; le mode « contraste forcé » de Windows n'a pas été testé.
+
 ## 2. Problèmes trouvés et corrigés
 
 | Trouvé par | Problème | Correction |

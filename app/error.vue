@@ -57,7 +57,7 @@ function backToCatalogue(): void {
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.05em;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .error-page__title {

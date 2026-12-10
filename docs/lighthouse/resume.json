@@ -1,6 +1,7 @@
 {
   "base": "http://localhost:3100",
   "formFactor": "mobile",
+  "theme": "light",
   "minScore": 95,
   "steps": [
     {

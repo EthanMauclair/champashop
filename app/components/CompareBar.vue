@@ -92,10 +92,10 @@ async function removeItem(id: number): Promise<void> {
   position: sticky;
   bottom: 0;
   z-index: 40;
-  background: rgb(255 255 255 / 0.96);
+  background: var(--color-header-bg);
   backdrop-filter: saturate(180%) blur(12px);
   border-top: 1px solid var(--color-border);
-  box-shadow: 0 -8px 24px rgb(17 24 39 / 0.08);
+  box-shadow: var(--shadow-md);
 }
 
 .compare-bar__inner {

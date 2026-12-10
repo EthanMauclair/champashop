@@ -22,6 +22,7 @@
             <li v-else>
               <NuxtLink to="/connexion" class="nav__link">Connexion</NuxtLink>
             </li>
+            <li><ThemeToggle /></li>
             <li><CartLink /></li>
           </ul>
         </nav>
@@ -86,13 +87,13 @@ const cart = useCartStore()
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-on-strong);
   font-weight: 600;
 }
 
 .skip-link:focus {
   top: var(--space-3);
-  color: #fff;
+  color: var(--color-on-strong);
 }
 
 /* ---- En-tête ---------------------------------------------------------- */
@@ -101,7 +102,7 @@ const cart = useCartStore()
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgb(255 255 255 / 0.9);
+  background: var(--color-header-bg);
   backdrop-filter: saturate(180%) blur(12px);
   border-bottom: 1px solid var(--color-border);
 }
@@ -139,7 +140,7 @@ const cart = useCartStore()
   height: 32px;
   border-radius: var(--radius-sm);
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-on-strong);
   font-size: var(--text-base);
 }
 
