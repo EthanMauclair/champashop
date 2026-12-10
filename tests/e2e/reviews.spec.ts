@@ -22,7 +22,10 @@ test.describe('avis produits', () => {
     expect(scrollBefore).toBeGreaterThan(0)
     const requests: string[] = []
     page.on('request', request => {
-      if (['fetch', 'xhr'].includes(request.resourceType())) {
+      // Le fichier /_nuxt/builds/meta/*.json est la vérification de version du build que Nuxt fait
+      // une fois, à la première navigation côté client : ce n'est pas un appel de données.
+      const isBuildMeta = request.url().includes('/_nuxt/builds/')
+      if (['fetch', 'xhr'].includes(request.resourceType()) && !isBuildMeta) {
         requests.push(request.url())
       }
     })
