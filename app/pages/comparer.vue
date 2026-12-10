@@ -77,7 +77,7 @@ definePageMeta({
   key: (route) => route.fullPath,
 })
 
-const API_URL = 'https://dummyjson.com/products'
+const API_URL = `${useApiBase()}/products`
 /** On ne demande à l'API que les champs affichés dans le tableau. */
 const COMPARE_TABLE_FIELDS = [
   'title',
