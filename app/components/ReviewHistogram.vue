@@ -100,7 +100,8 @@ const emit = defineEmits<{
 }
 
 .histogram__label {
-  color: var(--color-star);
+  /* Couleur du texte (et non l'ocre des étoiles) : contraste suffisant aussi sur le fond d'une ligne sélectionnée. */
+  color: var(--color-text);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
