@@ -196,7 +196,7 @@ function stars(rating: number): string {
   padding: 0;
   background: none;
   border: 0;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;

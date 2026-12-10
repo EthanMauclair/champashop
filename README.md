@@ -117,8 +117,15 @@ Section « Avis clients » de la fiche produit : note moyenne (1 décimale), nom
 * **Filtre** par une ou plusieurs notes, bouton « Réinitialiser », message explicite quand aucun avis ne correspond.
 * **URL source de vérité** : `?avis_tri=note_desc&avis_notes=4,5`. Tout est calculé à partir des avis déjà chargés : changer le tri ou le filtre ne fait **aucun appel de données** et ne fait pas remonter la page (`router.replace` sur la même page, sans entrée d'historique ; vérifié par Playwright). Un lien partagé donne la même vue, rendue côté serveur.
 * **RGPD** : l'adresse e-mail des auteurs n'est jamais affichée **ni présente dans le HTML**. Ne pas l'afficher ne suffirait pas : tout ce que `useFetch` récupère côté serveur est sérialisé dans le payload Nuxt. Elle est donc retirée dès la réponse de l'API (`toProductDetail`). Vérifié par un test Playwright sur le HTML brut, JavaScript désactivé.
-* **Histogramme** (`ReviewHistogram.vue`) : SVG « fait main » sans librairie, une barre par note (`viewBox`, aucune largeur fixe en pixels). Chaque ligne est un vrai `<button aria-pressed>` qui filtre la liste (un clic sur un `<rect>` ne serait ni focusable ni annoncé) ; le texte « 23 avis (37 %) » est l'équivalent textuel de la barre. Les barres utilisent `currentColor` : lisibles sur fond clair comme sombre. Le site n'a pas de thème sombre complet : l'histogramme est prêt pour celui-ci, mais seul le thème clair a été vérifié.
+* **Histogramme** (`ReviewHistogram.vue`) : SVG « fait main » sans librairie, une barre par note (`viewBox`, aucune largeur fixe en pixels). Chaque ligne est un vrai `<button aria-pressed>` qui filtre la liste (un clic sur un `<rect>` ne serait ni focusable ni annoncé) ; le texte « 23 avis (37 %) » est l'équivalent textuel de la barre. Les barres utilisent `currentColor` : lisibles sur fond clair comme sombre. Elles suivent donc le thème clair comme le thème sombre.
 * **Jeu de données** : `tests/fixtures/reviews.json` (62 avis variés, avec e-mails pour vérifier qu'ils ne fuient pas), servi aussi par la fausse API pour le produit n° 1.
+
+### Thème sombre
+Trois choix : **Automatique** (suit le réglage du système via `prefers-color-scheme`), **Clair**, **Sombre**, par un bouton de l'en-tête qui parcourt les trois (`ThemeToggle.vue`).
+
+* Toutes les couleurs sont des variables CSS (`app/assets/css/main.css`) : le thème sombre redéfinit ces variables, les composants ne changent pas. Quelques variables dédiées évitent les pièges d'un simple « inverser » : `--color-on-strong` (texte posé sur un fond `--color-text`, qui change de sens), `--color-accent-text` (accent lisible comme *texte* sur fond sombre) et `--color-solid-*` (fonds pleins à texte blanc, identiques dans les deux thèmes).
+* Le choix est mémorisé dans le cookie `theme` (`useTheme`), lu côté serveur : l'attribut `data-theme` est déjà dans le HTML, donc **pas de flash** au chargement. En mode automatique, aucun attribut n'est posé et la media query CSS décide.
+* Contrastes vérifiés par Lighthouse sur les deux thèmes (`npm run lighthouse` et `LH_THEME=dark npm run lighthouse`, rapports dans `docs/lighthouse/`).
 
 ### F9 (Tunnel de commande et fusion du panier)
 Cinq étapes : **1 Panier** (`/panier`), **2 Connexion** (`/connexion?redirect=/commande`), **3 Coordonnées**, **4 Livraison et paiement**, **5 Confirmation** (`/commande?etape=3|4|5`). Un invité qui ouvre `/commande` est renvoyé vers `/connexion?redirect=/commande` (middleware `checkout`) et revient automatiquement au tunnel.
@@ -187,7 +194,7 @@ Principe : la logique métier (prix, promotions, listes, fusion, validation) vit
 * `npm run test:coverage` : Générer le rapport de couverture des tests.
 * `npm run build` : Compiler l'application pour la production.
 * `npm run test:e2e` : Tests de bout en bout Playwright (après `npm run build`).
-* `npm run lighthouse` : Rapports d'accessibilité Lighthouse (voir [docs/accessibilite.md](docs/accessibilite.md)).
+* `npm run lighthouse` : Rapports d'accessibilité Lighthouse, thème clair ; `LH_THEME=dark npm run lighthouse` pour le thème sombre (voir [docs/accessibilite.md](docs/accessibilite.md)).
 
 ## Conventions Git (GitFlow)
 

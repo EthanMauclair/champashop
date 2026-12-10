@@ -84,8 +84,8 @@ onBeforeUnmount(() => clearTimeout(feedbackTimer))
 <style scoped>
 .add-to-cart__button--done,
 .add-to-cart__button--done:hover:not(:disabled) {
-  background: var(--color-success);
-  border-color: var(--color-success);
+  background: var(--color-solid-success);
+  border-color: var(--color-solid-success);
   color: #fff;
 }
 

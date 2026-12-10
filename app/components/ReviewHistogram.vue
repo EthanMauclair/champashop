@@ -95,7 +95,7 @@ const emit = defineEmits<{
 
 .histogram__row[aria-pressed='true'] {
   background: var(--color-accent-soft);
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-text);
   font-weight: 600;
 }
 
@@ -128,7 +128,7 @@ const emit = defineEmits<{
 }
 
 .histogram__row[aria-pressed='true'] .histogram__fill {
-  fill: var(--color-accent);
+  fill: var(--color-accent-text);
   fill-opacity: 1;
 }
 

@@ -121,7 +121,7 @@ useSeoMeta({
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
   background: var(--color-accent-soft);
-  color: var(--color-accent-hover);
+  color: var(--color-accent-text);
   font-size: var(--text-sm);
   font-weight: 600;
 }

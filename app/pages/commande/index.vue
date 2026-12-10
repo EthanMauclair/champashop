@@ -430,7 +430,7 @@ function formatOrderDate(isoDate: string): string {
   padding: 0;
   background: none;
   border: 0;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -483,7 +483,7 @@ function formatOrderDate(isoDate: string): string {
 
 .payment__option input {
   margin-top: 0.3rem;
-  accent-color: var(--color-accent);
+  accent-color: var(--color-accent-text);
 }
 
 .payment__description {

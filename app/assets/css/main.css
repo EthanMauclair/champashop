@@ -27,6 +27,19 @@
   --color-star: #b45309;
   --color-focus: #4f46e5;
 
+  /* Fonds « pleins » (texte blanc dessus) et variantes pour le texte */
+  --color-accent-text: #4f46e5;
+  --color-link-hover: #4338ca;
+  --color-solid-success: #047857;
+  --color-solid-sale: #dc2626;
+  --color-on-strong: #ffffff; /* texte posé sur un fond var(--color-text) */
+  --color-strong-hover: #000000;
+  --color-danger-border: var(--color-danger-border);
+  --color-warning-border: var(--color-warning-border);
+  --color-header-bg: rgb(255 255 255 / 0.92);
+  --color-shimmer: #e5e7eb;
+  color-scheme: light;
+
   /* Typographie */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --text-xs: 0.75rem;
@@ -59,6 +72,76 @@
   --container-width: 1200px;
   --header-height: 64px;
   --transition: 150ms ease;
+}
+
+/* ---- Thème sombre ------------------------------------------------------
+ * Choix explicite (cookie `theme` → attribut data-theme sur <html>, posé côté
+ * serveur : pas de flash) ; sans choix, on suit le réglage du système.
+ * Contrastes AA vérifiés par Lighthouse sur les deux thèmes. */
+:root[data-theme='dark'] {
+  --color-bg: #0f1115;
+  --color-surface: #181b22;
+  --color-surface-muted: #20242d;
+  --color-text: #f3f4f6;
+  --color-text-muted: #a8afbc;
+  --color-border: #2b303b;
+  --color-border-strong: #7b8494;
+  --color-accent-hover: #4338ca;
+  --color-accent-soft: #25235a;
+  --color-accent-text: #a5b4fc;
+  --color-link-hover: #c7d2fe;
+  --color-sale: #f87171;
+  --color-danger: #fca5a5;
+  --color-danger-soft: #3b1618;
+  --color-danger-border: #7f1d1d;
+  --color-success: #34d399;
+  --color-success-soft: #0f2f25;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #33260a;
+  --color-warning-border: #78531a;
+  --color-star: #fbbf24;
+  --color-focus: #a5b4fc;
+  --color-on-strong: #111827;
+  --color-strong-hover: #ffffff;
+  --color-header-bg: rgb(15 17 21 / 0.92);
+  --color-shimmer: #2b303b;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #0f1115;
+    --color-surface: #181b22;
+    --color-surface-muted: #20242d;
+    --color-text: #f3f4f6;
+    --color-text-muted: #a8afbc;
+    --color-border: #2b303b;
+    --color-border-strong: #7b8494;
+    --color-accent-hover: #4338ca;
+    --color-accent-soft: #25235a;
+    --color-accent-text: #a5b4fc;
+  --color-link-hover: #c7d2fe;
+    --color-sale: #f87171;
+    --color-danger: #fca5a5;
+    --color-danger-soft: #3b1618;
+    --color-danger-border: #7f1d1d;
+    --color-success: #34d399;
+    --color-success-soft: #0f2f25;
+    --color-warning: #fbbf24;
+    --color-warning-soft: #33260a;
+    --color-warning-border: #78531a;
+    --color-star: #fbbf24;
+    --color-focus: #a5b4fc;
+    --color-on-strong: #111827;
+    --color-strong-hover: #ffffff;
+    --color-header-bg: rgb(15 17 21 / 0.92);
+    --color-shimmer: #2b303b;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 8px 24px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+  }
 }
 
 /* ---- Base ------------------------------------------------------------- */
@@ -102,12 +185,12 @@ p {
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-underline-offset: 3px;
 }
 
 a:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-link-hover);
 }
 
 img {
@@ -197,12 +280,12 @@ select {
 
 .btn--primary {
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-on-strong);
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: #000;
-  color: #fff;
+  background: var(--color-strong-hover);
+  color: var(--color-on-strong);
 }
 
 .btn--accent {
@@ -306,7 +389,7 @@ select {
 
 .state--error {
   background: var(--color-danger-soft);
-  border: 1px solid #fecaca;
+  border: 1px solid var(--color-danger-border);
 }
 
 .state--error p {
@@ -318,5 +401,5 @@ select {
   border-radius: var(--radius-sm);
   background: var(--color-warning-soft);
   color: var(--color-warning);
-  border: 1px solid #fde68a;
+  border: 1px solid var(--color-warning-border);
 }
