@@ -18,7 +18,10 @@ import {
   addCartItem,
   countCartItems,
   decodeCartCookie,
+  describeMerge,
   encodeCartCookie,
+  mergeCarts,
+  parseAccountCart,
   removeCartItem,
   setCartItemQuantity,
   toCartLines,
@@ -40,6 +43,8 @@ export interface CartStore {
   products: Ref<Record<number, CartProduct>>
   promoCode: Ref<string>
   notices: Ref<string[]>
+  /** Résumé de la dernière fusion avec le panier du compte (annoncé aux lecteurs d'écran). */
+  mergeMessage: Ref<string | null>
   // valeurs calculées
   itemCount: ComputedRef<number>
   entries: ComputedRef<CartEntry[]>
@@ -53,6 +58,8 @@ export interface CartStore {
   applyPromoCode: (code: string) => void
   removePromoCode: () => void
   loadProducts: () => Promise<void>
+  mergeAccountCart: (userId: number) => Promise<string | null>
+  dismissMergeMessage: () => void
 }
 
 /** Vrai si l'erreur est une réponse HTTP 404 de $fetch (produit supprimé). */
@@ -66,7 +73,8 @@ function isNotFoundError(error: unknown): boolean {
 }
 
 export const useCartStore = defineStore('cart', (): CartStore => {
-  const productsUrl = `${useApiBase()}/products`
+  const apiBase = useApiBase()
+  const productsUrl = `${apiBase}/products`
 
   const cartCookie = useCookie<string>(CART_COOKIE, {
     default: () => '',
@@ -91,6 +99,7 @@ export const useCartStore = defineStore('cart', (): CartStore => {
   const promoCode = ref<string>(String(promoCookie.value ?? '').slice(0, PROMO_CODE_MAX_LENGTH))
   /** Ajustements faits automatiquement (stock baissé, produit supprimé…). */
   const notices = ref<string[]>([])
+  const mergeMessage = ref<string | null>(null)
 
   // ---- valeurs calculées ------------------------------------------------
   const itemCount = computed<number>(() => countCartItems(items.value))
@@ -228,11 +237,71 @@ export const useCartStore = defineStore('cart', (): CartStore => {
     }
   }
 
+  /**
+   * Fusion à la connexion : lit le panier du compte (GET /carts/user/{id}),
+   * récupère catégorie et stock des produits (absents des paniers DummyJSON,
+   * mais nécessaires au plafond de stock et au moteur de promotions), puis
+   * applique `mergeCarts`. Si le compte est injoignable, le panier de l'invité
+   * reste intact : la fusion est un « plus », jamais une raison de le perdre.
+   * Renvoie le message de fusion (ou null s'il n'y a rien à annoncer).
+   */
+  async function mergeAccountCart(userId: number): Promise<string | null> {
+    let accountItems: CartItem[]
+    try {
+      accountItems = parseAccountCart(await $fetch<unknown>(`${apiBase}/carts/user/${userId}`))
+    }
+    catch {
+      return null
+    }
+    if (accountItems.length === 0) {
+      return null
+    }
+
+    // Infos (stock, catégorie, prix) des produits qu'on ne connaît pas encore.
+    const unknownIds = accountItems.map(item => item.productId).filter(id => !products.value[id])
+    const results = await Promise.allSettled(
+      unknownIds.map(id =>
+        $fetch<CartProduct>(`${productsUrl}/${id}`, { query: { select: CART_PRODUCT_FIELDS } }),
+      ),
+    )
+    const gone: number[] = []
+    for (const [index, result] of results.entries()) {
+      const id = unknownIds[index]
+      if (id === undefined) {
+        continue
+      }
+      if (result.status === 'fulfilled') {
+        rememberProduct({ ...result.value, id })
+      }
+      else if (isNotFoundError(result.reason)) {
+        gone.push(id)
+      }
+    }
+
+    const stockById: Record<number, number> = {}
+    for (const [id, product] of Object.entries(products.value)) {
+      stockById[Number(id)] = product.stock
+    }
+
+    const guestItems = items.value
+    // Un produit supprimé du catalogue ne peut pas être commandé : on ne le garde pas.
+    const merged = mergeCarts(guestItems, accountItems.filter(item => !gone.includes(item.productId)), stockById)
+    persist(merged)
+
+    mergeMessage.value = describeMerge(guestItems, merged)
+    return mergeMessage.value
+  }
+
+  function dismissMergeMessage(): void {
+    mergeMessage.value = null
+  }
+
   return {
     items,
     products,
     promoCode,
     notices,
+    mergeMessage,
     itemCount,
     entries,
     lines,
@@ -244,5 +313,7 @@ export const useCartStore = defineStore('cart', (): CartStore => {
     applyPromoCode,
     removePromoCode,
     loadProducts,
+    mergeAccountCart,
+    dismissMergeMessage,
   }
 })

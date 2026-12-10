@@ -7,6 +7,12 @@
       </p>
     </header>
 
+    <!-- Fusion avec le panier du compte (annoncée par le layout) -->
+    <p v-if="cart.mergeMessage" class="notice">
+      {{ cart.mergeMessage }}
+      <button type="button" class="btn btn--secondary btn--sm" @click="cart.dismissMergeMessage()">Fermer</button>
+    </p>
+
     <!-- Ajustements automatiques (stock baissé, produit supprimé…) -->
     <ul v-if="cart.notices.length" class="notice notices" role="status">
       <li v-for="notice in cart.notices" :key="notice">{{ notice }}</li>
