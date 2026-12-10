@@ -4,7 +4,10 @@ import {
   addCartItem,
   countCartItems,
   decodeCartCookie,
+  describeMerge,
   encodeCartCookie,
+  mergeCarts,
+  parseAccountCart,
   removeCartItem,
   setCartItemQuantity,
   toCartLines,
@@ -157,5 +160,115 @@ describe('lecture du panier', () => {
       { 1: product({ price: 19.99 }) },
     )
     expect(lines).toEqual([{ productId: 1, category: 'beauty', unitPriceCents: 1999, quantity: 3 }])
+  })
+})
+
+describe('fusion du panier invité et du panier du compte (F9a)', () => {
+  const stock = { 1: 10, 2: 10, 3: 2, 4: 0 }
+
+  it('produit des deux côtés : la plus grande quantité (pas la somme)', () => {
+    expect(mergeCarts([{ productId: 1, quantity: 2 }], [{ productId: 1, quantity: 3 }], stock)).toEqual([{ productId: 1, quantity: 3 }])
+    expect(mergeCarts([{ productId: 1, quantity: 5 }], [{ productId: 1, quantity: 3 }], stock)).toEqual([{ productId: 1, quantity: 5 }])
+  })
+
+  it('la quantité retenue est plafonnée au stock', () => {
+    expect(mergeCarts([{ productId: 3, quantity: 1 }], [{ productId: 3, quantity: 9 }], stock)).toEqual([{ productId: 3, quantity: 2 }])
+  })
+
+  it('produit d’un seul côté : conservé (invité d’abord, puis compte)', () => {
+    const merged = mergeCarts([{ productId: 1, quantity: 2 }], [{ productId: 2, quantity: 1 }], stock)
+    expect(merged).toEqual([{ productId: 1, quantity: 2 }, { productId: 2, quantity: 1 }])
+  })
+
+  it('scénario du sujet : invité A×2 + B×1, compte A×3 + C×1 → A×3, B×1, C×1', () => {
+    const merged = mergeCarts(
+      [{ productId: 1, quantity: 2 }, { productId: 2, quantity: 1 }],
+      [{ productId: 1, quantity: 3 }, { productId: 5, quantity: 1 }],
+      { 1: 10, 2: 10, 5: 10 },
+    )
+    expect(merged).toEqual([{ productId: 1, quantity: 3 }, { productId: 2, quantity: 1 }, { productId: 5, quantity: 1 }])
+  })
+
+  it('stock inconnu : la quantité est gardée telle quelle', () => {
+    expect(mergeCarts([], [{ productId: 99, quantity: 7 }], {})).toEqual([{ productId: 99, quantity: 7 }])
+  })
+
+  it('stock à 0 : le produit n’est pas gardé', () => {
+    expect(mergeCarts([{ productId: 4, quantity: 1 }], [], stock)).toEqual([])
+  })
+
+  it('paniers vides : résultat vide', () => {
+    expect(mergeCarts([], [], stock)).toEqual([])
+  })
+
+  it('ignore les quantités invalides et fusionne les doublons d’une même liste', () => {
+    const merged = mergeCarts(
+      [{ productId: 1, quantity: 1 }, { productId: 1, quantity: 2 }, { productId: 2, quantity: 0 }, { productId: -3, quantity: 1 }],
+      [],
+      stock,
+    )
+    expect(merged).toEqual([{ productId: 1, quantity: 3 }])
+  })
+
+  it('est idempotente : fusionner deux fois donne le même panier', () => {
+    const account = [{ productId: 1, quantity: 3 }, { productId: 2, quantity: 1 }]
+    const once = mergeCarts([{ productId: 1, quantity: 2 }], account, stock)
+    expect(mergeCarts(once, account, stock)).toEqual(once)
+  })
+
+  it('ne modifie aucune des listes reçues', () => {
+    const guest = [{ productId: 1, quantity: 2 }]
+    const account = [{ productId: 1, quantity: 3 }]
+    mergeCarts(guest, account, stock)
+    expect(guest).toEqual([{ productId: 1, quantity: 2 }])
+    expect(account).toEqual([{ productId: 1, quantity: 3 }])
+  })
+
+  it('limite le panier à MAX_CART_LINES produits', () => {
+    const account = Array.from({ length: MAX_CART_LINES + 5 }, (_, index) => ({ productId: index + 1, quantity: 1 }))
+    expect(mergeCarts([], account, {})).toHaveLength(MAX_CART_LINES)
+  })
+})
+
+describe('parseAccountCart', () => {
+  it('lit les lignes de GET /carts/user/{id}', () => {
+    const response = { carts: [{ id: 1, products: [{ id: 5, quantity: 2, title: 'x' }, { id: 7, quantity: 1 }] }], total: 1 }
+    expect(parseAccountCart(response)).toEqual([{ productId: 5, quantity: 2 }, { productId: 7, quantity: 1 }])
+  })
+
+  it('regroupe plusieurs paniers et additionne un même produit', () => {
+    const response = { carts: [{ products: [{ id: 5, quantity: 2 }] }, { products: [{ id: 5, quantity: 1 }, { id: 6, quantity: 4 }] }] }
+    expect(parseAccountCart(response)).toEqual([{ productId: 5, quantity: 3 }, { productId: 6, quantity: 4 }])
+  })
+
+  it('tolère une réponse invalide ou incomplète', () => {
+    expect(parseAccountCart(null)).toEqual([])
+    expect(parseAccountCart('texte')).toEqual([])
+    expect(parseAccountCart({})).toEqual([])
+    expect(parseAccountCart({ carts: 'non' })).toEqual([])
+    expect(parseAccountCart({ carts: [null, 3, { products: 'non' }, { products: [null, { id: 'a', quantity: 1 }, { id: 2, quantity: 0 }, { id: 3 }, { id: 4, quantity: 1.5 }] }] })).toEqual([])
+  })
+
+  it('limite le nombre de lignes', () => {
+    const products = Array.from({ length: MAX_CART_LINES + 3 }, (_, index) => ({ id: index + 1, quantity: 1 }))
+    expect(parseAccountCart({ carts: [{ products }] })).toHaveLength(MAX_CART_LINES)
+  })
+})
+
+describe('describeMerge', () => {
+  const guest = [{ productId: 1, quantity: 2 }, { productId: 2, quantity: 1 }]
+
+  it('annonce le nombre d’articles apportés par le compte (pluriel)', () => {
+    const merged = [{ productId: 1, quantity: 3 }, { productId: 2, quantity: 1 }, { productId: 5, quantity: 1 }]
+    expect(describeMerge(guest, merged)).toBe('2 articles de votre compte ont été ajoutés à votre panier.')
+  })
+
+  it('singulier', () => {
+    expect(describeMerge(guest, [...guest, { productId: 5, quantity: 1 }])).toBe('1 article de votre compte a été ajouté à votre panier.')
+  })
+
+  it('rien à annoncer si le panier n’a pas changé', () => {
+    expect(describeMerge(guest, guest)).toBeNull()
+    expect(describeMerge([], [])).toBeNull()
   })
 })

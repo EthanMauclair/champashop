@@ -27,6 +27,9 @@
       </div>
     </header>
 
+    <!-- Annonce persistante (reste dans le DOM pendant la navigation) : fusion du panier à la connexion. -->
+    <p class="visually-hidden" role="status" aria-live="polite">{{ cart.mergeMessage }}</p>
+
     <div id="contenu" class="layout__content" tabindex="-1">
       <slot />
     </div>
@@ -53,8 +56,10 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '~/stores/auth'
+import { useCartStore } from '~/stores/cart'
 
 const auth = useAuthStore()
+const cart = useCartStore()
 </script>
 
 <style scoped>

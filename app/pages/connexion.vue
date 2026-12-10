@@ -78,6 +78,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useAuthStore } from '~/stores/auth'
+import { useCartStore } from '~/stores/cart'
 import { isUnauthorizedError, sanitizeRedirect } from '~/utils/auth'
 
 const TEST_SESSION_MINUTES = 1
@@ -85,6 +86,7 @@ const DEFAULT_SESSION_MINUTES = 30
 
 const route = useRoute()
 const auth = useAuthStore()
+const cart = useCartStore()
 
 const redirectTo = computed<string>(() => sanitizeRedirect(route.query.redirect))
 const redirectedFromProtectedPage = computed<boolean>(() => typeof route.query.redirect === 'string')
@@ -116,12 +118,14 @@ async function onSubmit(): Promise<void> {
 
   pending.value = true
   try {
-    await auth.login({
+    const user = await auth.login({
       username: username.value,
       password: password.value,
       expiresInMins: shortSession.value ? TEST_SESSION_MINUTES : DEFAULT_SESSION_MINUTES,
     })
     password.value = ''
+    // F9a : le panier du compte est fusionné avec celui de l'invité (le message est annoncé par le layout).
+    await cart.mergeAccountCart(user.id)
     await navigateTo(redirectTo.value)
   }
   catch (error) {
