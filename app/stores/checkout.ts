@@ -1,18 +1,19 @@
 /**
- * Store Pinia du tunnel de commande fictif (issue #32).
+ * Store Pinia du tunnel de commande (F9).
  *
- * - Garde les coordonnées entre les étapes (retour au panier compris)
- *   et la dernière commande pour la page de confirmation.
- * - Volontairement NON persisté (ni cookie, ni localStorage) : des
- *   coordonnées n'ont rien à faire dans un cookie, et les données de carte
- *   ne passent jamais par ce store (elles restent dans le formulaire).
- * - Les règles (validation, paiement simulé) sont dans utils/checkout.ts.
+ * - Garde les coordonnées et le moyen de paiement entre les étapes : le bouton
+ *   « Retour » et le bouton précédent du navigateur retrouvent donc les données
+ *   saisies (le champ est lié directement à ce store, à chaque frappe).
+ * - Volontairement NON persisté (ni cookie, ni localStorage) : des coordonnées
+ *   n'ont rien à faire dans un cookie. L'état est transmis au navigateur par le
+ *   payload Nuxt pendant la session.
+ * - Les règles (validation, numéro de commande…) sont dans utils/checkout.ts.
  */
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 import type { CheckoutContact, Order, PaymentMethod } from '../types/checkout'
-import { emptyContact } from '../utils/checkout'
+import { DEFAULT_PAYMENT_METHOD, emptyContact } from '../utils/checkout'
 
 /** Type de retour explicite du store (exigé par les consignes). */
 export interface CheckoutStore {
@@ -21,29 +22,34 @@ export interface CheckoutStore {
   paymentMethod: Ref<PaymentMethod>
   lastOrder: Ref<Order | null>
   // actions
-  saveContact: (nextContact: CheckoutContact) => void
-  setPaymentMethod: (method: PaymentMethod) => void
+  prefillContact: (initial: CheckoutContact) => void
   confirmOrder: (order: Order) => void
+  reset: () => void
 }
 
 export const useCheckoutStore = defineStore('checkout', (): CheckoutStore => {
   const contact = ref<CheckoutContact>(emptyContact())
-  const paymentMethod = ref<PaymentMethod>('card')
+  const paymentMethod = ref<PaymentMethod>(DEFAULT_PAYMENT_METHOD)
   const lastOrder = ref<Order | null>(null)
 
-  function saveContact(nextContact: CheckoutContact): void {
-    contact.value = { ...nextContact }
+  /** Pré-remplissage depuis le compte : sans effet si l'utilisateur a déjà saisi quelque chose. */
+  function prefillContact(initial: CheckoutContact): void {
+    const alreadyFilled = Object.values(contact.value).some(value => value.trim() !== '')
+    if (!alreadyFilled) {
+      contact.value = { ...initial }
+    }
   }
 
-  function setPaymentMethod(method: PaymentMethod): void {
-    paymentMethod.value = method
-  }
-
-  /** Commande payée : on la garde pour la confirmation et on repart de zéro. */
+  /** Commande confirmée : on la garde pour l'étape 5. */
   function confirmOrder(order: Order): void {
     lastOrder.value = order
-    paymentMethod.value = 'card'
   }
 
-  return { contact, paymentMethod, lastOrder, saveContact, setPaymentMethod, confirmOrder }
+  function reset(): void {
+    contact.value = emptyContact()
+    paymentMethod.value = DEFAULT_PAYMENT_METHOD
+    lastOrder.value = null
+  }
+
+  return { contact, paymentMethod, lastOrder, prefillContact, confirmOrder, reset }
 })
