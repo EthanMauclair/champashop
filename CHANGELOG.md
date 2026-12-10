@@ -13,6 +13,7 @@ Fonctionnalités de la semaine 3 : avis produits, tunnel de commande accessible,
 - **F9b — Tunnel de commande en 5 étapes** : panier, connexion, coordonnées (pré-remplies, validation Zod en français), livraison et paiement fictif sans saisie de numéro, confirmation par `POST /carts/add` ; focus sur le titre de chaque étape, titre de page mis à jour, indicateur d'étapes `aria-current="step"`, récapitulatif d'erreurs focalisé, erreurs asynchrones annoncées (#40).
 - **Tests de bout en bout Playwright** sur le build de production (parcours invité → connexion → fusion → commande au clavier, identifiants invalides, avis) avec une fausse API DummyJSON déterministe ; job CI dédié ; seuil de couverture de 90 % aussi sur les fonctions de `promotions.ts` (#41).
 - **Accessibilité** : rapports Lighthouse mobile (`docs/lighthouse/`, script `npm run lighthouse`) et compte rendu `docs/accessibilite.md` (#42).
+- **Thème sombre** : choix Automatique / Clair / Sombre mémorisé par cookie (sans flash au chargement), contrastes vérifiés par Lighthouse sur les deux thèmes (#49).
 - URL de l'API configurable (`NUXT_PUBLIC_API_BASE`) (#37).
 
 ### Modifié
