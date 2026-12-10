@@ -169,6 +169,16 @@
       </div>
 
       <aside aria-label="Récapitulatif de la commande">
+        <section class="card checkout__card" aria-labelledby="checkout-lines-title">
+          <h2 id="checkout-lines-title">Votre commande</h2>
+          <ul class="order-lines">
+            <li v-for="entry in cart.entries" :key="entry.product.id" class="order-lines__item">
+              <span>{{ entry.product.title }} × {{ entry.item.quantity }}</span>
+              <span>{{ formatCents(eurosToCents(entry.product.price) * entry.item.quantity) }}</span>
+            </li>
+          </ul>
+          <NuxtLink to="/panier" class="checkout__link-button">Modifier le panier</NuxtLink>
+        </section>
         <CartSummaryPanel :summary="cart.summary" />
       </aside>
     </div>
@@ -200,7 +210,7 @@ import {
   toOrderLines,
   validateContact,
 } from '~/utils/checkout'
-import { formatCents } from '~/utils/money'
+import { eurosToCents, formatCents } from '~/utils/money'
 
 /*
  * Tunnel de commande, étapes 3 à 5 (le panier est l'étape 1, /connexion l'étape 2).
