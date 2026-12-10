@@ -17,7 +17,6 @@ import { COMPARE_MAX, parseCompareIds, serializeCompareCookie, toggleCompare } f
 const COMPARE_COOKIE = 'compare'
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30 // 30 jours
 
-const DUMMYJSON_PRODUCTS_URL = 'https://dummyjson.com/products'
 /** On ne demande à l'API que les champs affichés dans la barre. */
 const COMPARE_PRODUCT_FIELDS = 'title,thumbnail'
 
@@ -45,6 +44,8 @@ function isNotFoundError(error: unknown): boolean {
 }
 
 export const useCompareStore = defineStore('compare', (): CompareStore => {
+  const productsUrl = `${useApiBase()}/products`
+
   /*
    * encode / decode identité : on lit la valeur brute pour la valider
    * nous-mêmes avec parseCompareIds (le décodage par défaut de Nuxt
@@ -144,7 +145,7 @@ export const useCompareStore = defineStore('compare', (): CompareStore => {
 
     const results = await Promise.allSettled(
       missingIds.map((id) =>
-        $fetch<Omit<CompareProduct, 'id'>>(`${DUMMYJSON_PRODUCTS_URL}/${id}`, {
+        $fetch<Omit<CompareProduct, 'id'>>(`${productsUrl}/${id}`, {
           query: { select: COMPARE_PRODUCT_FIELDS },
         }),
       ),

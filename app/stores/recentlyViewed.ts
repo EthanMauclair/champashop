@@ -18,7 +18,6 @@ import { parseRecentlyViewedCookie, pushRecentlyViewed, serializeRecentlyViewed 
 const RECENTLY_VIEWED_COOKIE = 'recently_viewed'
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30 // 30 jours
 
-const DUMMYJSON_PRODUCTS_URL = 'https://dummyjson.com/products'
 /** On ne demande à l'API que les champs affichés dans la liste. */
 const RECENT_PRODUCT_FIELDS = 'title,price,thumbnail,category'
 
@@ -41,6 +40,8 @@ function isNotFoundError(error: unknown): boolean {
 }
 
 export const useRecentlyViewedStore = defineStore('recentlyViewed', (): RecentlyViewedStore => {
+  const productsUrl = `${useApiBase()}/products`
+
   /*
    * encode / decode identité : on lit la valeur brute pour la valider
    * nous-mêmes (le décodage par défaut de Nuxt accepterait n'importe quoi).
@@ -124,7 +125,7 @@ export const useRecentlyViewedStore = defineStore('recentlyViewed', (): Recently
 
     const results = await Promise.allSettled(
       missingIds.map((id) =>
-        $fetch<Omit<RecentProduct, 'id'>>(`${DUMMYJSON_PRODUCTS_URL}/${id}`, {
+        $fetch<Omit<RecentProduct, 'id'>>(`${productsUrl}/${id}`, {
           query: { select: RECENT_PRODUCT_FIELDS },
         }),
       ),

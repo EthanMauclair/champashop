@@ -30,7 +30,6 @@ const PROMO_COOKIE = 'champashop_promo'
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30 // 30 jours
 const PROMO_CODE_MAX_LENGTH = 30
 
-const DUMMYJSON_PRODUCTS_URL = 'https://dummyjson.com/products'
 /** On ne demande à l'API que les champs utiles au panier. */
 const CART_PRODUCT_FIELDS = 'title,price,category,stock,thumbnail'
 
@@ -67,6 +66,8 @@ function isNotFoundError(error: unknown): boolean {
 }
 
 export const useCartStore = defineStore('cart', (): CartStore => {
+  const productsUrl = `${useApiBase()}/products`
+
   const cartCookie = useCookie<string>(CART_COOKIE, {
     default: () => '',
     maxAge: COOKIE_MAX_AGE_SECONDS,
@@ -177,7 +178,7 @@ export const useCartStore = defineStore('cart', (): CartStore => {
 
     const results = await Promise.allSettled(
       missingIds.map(id =>
-        $fetch<CartProduct>(`${DUMMYJSON_PRODUCTS_URL}/${id}`, {
+        $fetch<CartProduct>(`${productsUrl}/${id}`, {
           query: { select: CART_PRODUCT_FIELDS },
         }),
       ),

@@ -12,14 +12,14 @@ interface SitemapProductsResponse {
   products: Array<{ id: number }>
 }
 
-const API_URL = 'https://dummyjson.com/products'
-
 function urlEntry(loc: string): string {
   return `  <url><loc>${loc.replace(/&/g, '&amp;')}</loc></url>`
 }
 
 export default defineEventHandler(async (event): Promise<string> => {
-  const siteUrl = useRuntimeConfig(event).public.siteUrl.replace(/\/$/, '')
+  const config = useRuntimeConfig(event)
+  const siteUrl = config.public.siteUrl.replace(/\/$/, '')
+  const API_URL = `${config.public.apiBase.replace(/\/+$/, '')}/products`
 
   const [categories, products] = await Promise.all([
     $fetch<SitemapCategory[]>(`${API_URL}/categories`),

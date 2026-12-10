@@ -19,7 +19,6 @@ import type { ComputedRef, Ref } from 'vue'
 import type { AuthTokens, LoginCredentials, LoginResponse, User } from '../types/dummyjson'
 import { createAuthRequest, createSingleFlight, toUser } from '../utils/auth'
 
-const API_URL = 'https://dummyjson.com'
 
 const ACCESS_COOKIE = 'champashop_access'
 const REFRESH_COOKIE = 'champashop_refresh'
@@ -54,6 +53,8 @@ export interface AuthStore {
 }
 
 export const useAuthStore = defineStore('auth', (): AuthStore => {
+  const API_URL = useApiBase()
+
   const cookieOptions = {
     maxAge: COOKIE_MAX_AGE_SECONDS,
     sameSite: 'lax' as const,

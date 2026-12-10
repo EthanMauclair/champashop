@@ -32,6 +32,8 @@ export default defineNuxtConfig({
     public: {
       // URL publique du site (surchargée par NUXT_PUBLIC_SITE_URL), utilisée par le sitemap.
       siteUrl: 'https://champashop.vercel.app',
+      // URL de l'API DummyJSON (surchargée par NUXT_PUBLIC_API_BASE, par exemple pour les tests de bout en bout).
+      apiBase: 'https://dummyjson.com',
     },
   },
   typescript: {

@@ -74,7 +74,7 @@ import type { StockStatus } from '~/types/stock'
 import { getStockStatus } from '~/utils/stock'
 import { useRecentlyViewedStore } from '~/stores/recentlyViewed'
 
-const API_URL = 'https://dummyjson.com/products'
+const API_URL = `${useApiBase()}/products`
 const DESCRIPTION_MAX_LENGTH = 160
 
 const route = useRoute()
