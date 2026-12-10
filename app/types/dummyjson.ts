@@ -93,6 +93,16 @@ export interface User {
   lastName: string
   gender: string
   image: string
+  /** Présent dans la réponse de GET /auth/me : sert à pré-remplir le tunnel de commande. */
+  phone?: string
+  address?: UserAddress
+}
+
+/** Adresse de livraison connue du compte (sous-ensemble de GET /auth/me). */
+export interface UserAddress {
+  address: string
+  city: string
+  postalCode: string
 }
 
 /** Réponse de POST /auth/login : l'utilisateur et ses jetons. */
