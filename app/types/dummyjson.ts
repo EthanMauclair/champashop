@@ -11,6 +11,13 @@ export interface Review {
   reviewerEmail: string
 }
 
+/**
+ * Avis tel qu'il est affiché : sans l'adresse e-mail de l'auteur (RGPD).
+ * L'e-mail est retiré dès la réponse de l'API, avant le rendu serveur, pour
+ * qu'il ne se retrouve pas dans le HTML (payload Nuxt compris).
+ */
+export type PublicReview = Omit<Review, 'reviewerEmail'>
+
 export interface ProductDimensions {
   width: number
   height: number
@@ -51,6 +58,9 @@ export interface Product {
   images: string[]
   thumbnail: string
 }
+
+/** Produit de la fiche : ses avis ne contiennent plus d'adresse e-mail. */
+export type ProductDetail = Omit<Product, 'reviews'> & { reviews: PublicReview[] }
 
 /** Sous-ensemble d'un produit suffisant pour une carte du catalogue. */
 export type ProductPreview = Pick<Product, 'id' | 'title' | 'price' | 'thumbnail' | 'category' | 'stock'>
