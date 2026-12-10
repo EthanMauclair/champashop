@@ -151,13 +151,15 @@ const emit = defineEmits<{
 
 @media (max-width: 420px) {
   .histogram__row {
-    grid-template-columns: 2.25rem minmax(0, 1fr) 5.5rem;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
     gap: var(--space-2);
     padding-inline: var(--space-2);
   }
 
-  .histogram__percent {
-    display: none;
+  /* Le pourcentage reste affiché (texte demandé par le sujet) ; il passe à la ligne si besoin. */
+  .histogram__value {
+    font-size: var(--text-xs);
+    white-space: normal;
   }
 }
 </style>
