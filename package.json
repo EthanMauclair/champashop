@@ -18,7 +18,8 @@
     "test:watch": "vitest --watch",
     "test:unit": "vitest --project unit",
     "test:nuxt": "vitest --project nuxt",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "nuxt": "^4.5.2",
@@ -33,7 +34,9 @@
     "@playwright/test": "^1.65.2",
     "@vitest/coverage-v8": "^5.0.1",
     "@vue/test-utils": "^2.5.1",
+    "lighthouse": "^13.8.0",
     "prettier": "^3.9.9",
+    "puppeteer-core": "^26.1.0",
     "typescript": "^6.0.3",
     "vitest": "^5.0.1",
     "vue-tsc": "^3.3.11"

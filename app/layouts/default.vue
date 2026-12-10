@@ -4,9 +4,10 @@
 
     <header class="site-header">
       <div class="site-header__inner">
-        <NuxtLink to="/" class="brand" aria-label="ChampaShop, accueil">
+        <NuxtLink to="/" class="brand">
           <span class="brand__mark" aria-hidden="true">C</span>
           <span class="brand__name">ChampaShop</span>
+          <span class="visually-hidden">, accueil</span>
         </NuxtLink>
 
         <nav aria-label="Navigation principale">
