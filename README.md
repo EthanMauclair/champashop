@@ -1,8 +1,10 @@
 # ChampaShop - Vitrine en ligne
 
-Boutique fictive développée en équipe avec **Nuxt 4.5**, Vue 3.5, TypeScript 6 (strict), Pinia 4 et Vitest 5.
+Boutique fictive développée en équipe avec **Nuxt 4.5**, Vue 3.5, TypeScript 6 (strict), Pinia 4, Zod, Vitest 5 et Playwright.
 
-**Version actuelle : v0.2.0** (fin de semaine 2, voir [CHANGELOG.md](CHANGELOG.md)) · Site : https://champashop.vercel.app/
+**Version actuelle : v1.0.0** (fin de semaine 3, voir [CHANGELOG.md](CHANGELOG.md)) · Site : https://champashop.vercel.app/
+
+Liens : [rapports Lighthouse](docs/lighthouse/rapport-accessibilite.html) · [compte rendu d'accessibilité](docs/accessibilite.md) · [suivi d'usage de l'IA](docs/ai-usage/)
 
 ## Stack technique
 
@@ -20,11 +22,16 @@ Versions installées (verrouillées par `package-lock.json`) :
 | @nuxt/test-utils | 4.3.2 | Environnement de test Nuxt |
 | ESLint / @nuxt/eslint | 10.11.0 / 1.17.0 | Lint (`no-explicit-any` en erreur) |
 | Prettier | 3.9.9 | Formatage |
+| Zod | 4.x | Validation typée des formulaires (tunnel de commande) |
+| Playwright (`@playwright/test`) | 1.x | Tests de bout en bout sur le build de production |
+| Lighthouse / puppeteer-core | 13.x | Rapports d'accessibilité (`npm run lighthouse`) |
 
 ## Répartition des rôles
 
 * **Ethan** : initialisation du projet (dépôt, CI, déploiement Vercel, template de PR), F1 - Catalogue, F2 - Fiche produit
 * **Roman** : F3 - Panier, F4 - Moteur de promotions, F5 - Authentification, mise en conformité F1/F2, refonte design et page d'accueil
+
+Semaine 3 : les issues #37 à #42 (milestone « Semaine 3 ») portent l'assignation de chacun : F8 avis (#38), fusion du panier (#39), tunnel de commande (#40), tests Playwright et CI (#41), documentation d'accessibilité et release (#42).
 
 Semaine 2 :
 
@@ -101,23 +108,74 @@ Chaque visite d'une fiche produit **existante** place son identifiant en tête d
 * **Stratégie de chargement** : DummyJSON ne sait pas renvoyer plusieurs produits par identifiants. On fait **une requête par produit manquant, en parallèle** (`Promise.allSettled`), avec `select=title,price,thumbnail,category` (≈ 200 octets par produit). Le produit de la fiche visitée est mémorisé directement, sans requête. Au pire 10 petites requêtes simultanées côté serveur, dont la durée est celle de la plus lente ; l'échec de l'une n'empêche pas l'affichage des autres. Alternative écartée : charger tout le catalogue (`limit=0`, ≈ 37 Ko même avec `select`) pour en afficher 10, coût qui grandit avec le catalogue.
 * **Affichage** : sur l'accueil et en bas de la fiche produit (sans le produit en cours), liste défilante horizontalement. « Effacer l'historique » supprime le cookie, annonce « Votre historique de navigation a été effacé » (`role="status"`) et replace le focus sur le titre de la section.
 
-### Tunnel de commande fictif (`/commande`, issue #32)
-Depuis le panier, « Passer commande » mène à un tunnel en 3 étapes : coordonnées et adresse de livraison, paiement (carte bancaire ou PayPal, **simulé**), vérification, puis page de confirmation avec numéro de commande ; le panier est alors vidé.
+### F8 (Avis produits)
+Section « Avis clients » de la fiche produit : note moyenne (1 décimale), nombre d'avis, liste, dates en français (`Intl.DateTimeFormat`, fuseau UTC fixé pour un rendu identique serveur et client).
 
-* **Logique en fonctions pures** (`app/utils/checkout.ts`, testées dans `tests/unit/checkout.spec.ts`) : validation des coordonnées (téléphone et code postal français), de la carte (algorithme de Luhn, date d'expiration, cryptogramme) et de l'e-mail PayPal, paiement simulé, numéro de commande.
-* **Cartes de test** : `4242 4242 4242 4242` est acceptée, `4000 0000 0000 0002` est refusée (le panier reste intact).
-* **Données** : le store `checkout` (coordonnées, dernière commande) n'est pas persisté ; les données de carte restent dans le composant et ne sont jamais stockées. `/commande` est exclu dans `robots.txt`.
-* **Accessibilité** : récapitulatif des erreurs avec liens vers les champs, `aria-invalid` / `aria-describedby`, étape courante en `aria-current="step"`, focus sur le titre de chaque étape.
+* **Logique en fonctions pures** (`app/utils/reviews.ts`, testées dans `tests/unit/reviews.spec.ts`) : `computeRatingDistribution`, `sortReviews` (ne modifie pas le tableau d'origine), `filterReviews`, et la lecture / écriture des paramètres d'URL.
+* **Pourcentages qui totalisent 100 %** : méthode du *plus fort reste* (Hamilton). Chaque part reçoit d'abord la partie entière de `nombre × 100 / total`, puis les points manquants vont aux parts dont la décimale perdue est la plus grande (calcul en entiers, sans flottants) ; à égalité, la note la plus haute passe en premier, donc le résultat est déterministe. Un `Math.round()` par barre peut donner 99 % ou 101 % (ex. trois avis de notes différentes : 33 + 33 + 33). Un test vérifie la somme pour toutes les tailles de 1 à 200 avis.
+* **Tri** : plus récents (défaut), plus anciens, meilleure note, moins bonne note ; à note égale, le plus récent d'abord. Une date illisible est considérée comme la plus ancienne.
+* **Filtre** par une ou plusieurs notes, bouton « Réinitialiser », message explicite quand aucun avis ne correspond.
+* **URL source de vérité** : `?avis_tri=note_desc&avis_notes=4,5`. Tout est calculé à partir des avis déjà chargés : changer le tri ou le filtre ne fait **aucun appel de données** et ne fait pas remonter la page (`router.replace` sur la même page, sans entrée d'historique ; vérifié par Playwright). Un lien partagé donne la même vue, rendue côté serveur.
+* **RGPD** : l'adresse e-mail des auteurs n'est jamais affichée **ni présente dans le HTML**. Ne pas l'afficher ne suffirait pas : tout ce que `useFetch` récupère côté serveur est sérialisé dans le payload Nuxt. Elle est donc retirée dès la réponse de l'API (`toProductDetail`). Vérifié par un test Playwright sur le HTML brut, JavaScript désactivé.
+* **Histogramme** (`ReviewHistogram.vue`) : SVG « fait main » sans librairie, une barre par note (`viewBox`, aucune largeur fixe en pixels). Chaque ligne est un vrai `<button aria-pressed>` qui filtre la liste (un clic sur un `<rect>` ne serait ni focusable ni annoncé) ; le texte « 23 avis (37 %) » est l'équivalent textuel de la barre. Les barres utilisent `currentColor` : lisibles sur fond clair comme sombre. Le site n'a pas de thème sombre complet : l'histogramme est prêt pour celui-ci, mais seul le thème clair a été vérifié.
+* **Jeu de données** : `tests/fixtures/reviews.json` (62 avis variés, avec e-mails pour vérifier qu'ils ne fuient pas), servi aussi par la fausse API pour le produit n° 1.
+
+### F9 (Tunnel de commande et fusion du panier)
+Cinq étapes : **1 Panier** (`/panier`), **2 Connexion** (`/connexion?redirect=/commande`), **3 Coordonnées**, **4 Livraison et paiement**, **5 Confirmation** (`/commande?etape=3|4|5`). Un invité qui ouvre `/commande` est renvoyé vers `/connexion?redirect=/commande` (middleware `checkout`) et revient automatiquement au tunnel.
+
+* **Étapes dans l'URL** : le bouton précédent du navigateur revient à l'étape d'avant. Une étape inaccessible (étape 4 sans coordonnées valides, étape 5 sans commande) est remplacée par l'étape réellement affichée.
+* **Données conservées** : les champs sont liés directement au store Pinia `checkout` (non persisté : des coordonnées n'ont rien à faire dans un cookie). « Retour » et le bouton précédent retrouvent donc la saisie.
+* **Coordonnées** pré-remplies depuis `GET /auth/me`. Validation par **Zod** (`contactSchema`, messages en français) : code postal de 5 chiffres, téléphone français. Les données de DummyJSON ont un téléphone américain : il est pré-rempli mais refusé, l'utilisateur doit le corriger.
+* **Paiement fictif** : « Carte bancaire » ou « Virement », sans aucune saisie de numéro. Confirmation par `POST /carts/add` (via `authFetch` : jeton rafraîchi si besoin). Le numéro de commande est dérivé de l'identifiant du panier renvoyé par l'API (`CS-2026-000051`) ; le panier est vidé.
+* **Accessibilité** : focus sur le `<h1>` de chaque étape (`tabindex="-1"`), `<title>` mis à jour (« Étape 3 sur 5 – Coordonnées · ChampaShop »), `<nav aria-label="Étapes de la commande">` + `<ol>` + `aria-current="step"`, lien d'évitement, `<label>` et `autocomplete` sur chaque champ, obligatoire écrit en texte, récapitulatif d'erreurs focalisé avec liens vers les champs, `aria-invalid` + `aria-describedby`, erreurs asynchrones dans une région `aria-live`. Détail et vérifications : [docs/accessibilite.md](docs/accessibilite.md).
+
+#### Fusion du panier invité et du compte à la connexion
+`mergeCarts(guest, account, stockById)` (`app/utils/cart.ts`, fonction pure testée) :
+
+* produit des deux côtés : la **plus grande** des deux quantités (pas la somme : fusionner deux fois ne change rien), plafonnée au stock ;
+* produit d'un seul côté : conservé (plafonné au stock s'il est connu ; un produit en rupture n'est pas gardé) ;
+* le panier du compte est lu par `GET /carts/user/{id}` ; si le compte a plusieurs paniers, leurs lignes sont regroupées (les quantités d'un même produit s'additionnent) ;
+* les paniers DummyJSON n'ont **ni catégorie ni stock** : le store récupère `/products/{id}?select=title,price,category,stock,thumbnail` pour les produits du compte, ce qui garde le plafond de stock et le moteur de promotions (remise beauté, livraison meuble) exacts ;
+* si le panier du compte est injoignable, celui de l'invité reste intact ;
+* le message (« 2 articles de votre compte ont été ajoutés à votre panier. ») est annoncé par une région `aria-live` du layout, qui persiste pendant la navigation.
 
 ### Design, accessibilité et référencement
 * **Design « moderne minimal » en CSS pur**, sans dépendance supplémentaire : `app/assets/css/main.css` définit les variables (couleurs, espacements, rayons), la base typographique (police Inter), les boutons (`.btn`), les champs (`.input`, `.select`) et les états (`.state`, `.notice`). Les composants n'utilisent que ces variables.
 * **Accessibilité** : `lang="fr"`, lien d'évitement, focus visible partout, champs tous associés à un label, contrastes AA, annonces `aria-live` (résultats, ajout au panier), galerie et quantités utilisables au clavier.
 * **Référencement** : rendu serveur, `useSeoMeta` sur chaque page (titre, description, Open Graph), page d'accueil, pagination en vrais liens, `robots.txt` et plan du site généré à la demande (`/sitemap.xml`, `server/routes/sitemap.xml.ts`) à partir de `NUXT_PUBLIC_SITE_URL`.
 
+## Architecture
+
+```
+app/
+  pages/        index, produits/ (catalogue, fiche), comparer, panier, connexion, compte, commande/
+  layouts/      default (en-tête, lien d'évitement, annonces aria-live, barre de comparaison)
+  components/   cartes, galerie, histogramme SVG (ReviewHistogram), CheckoutSteps, FormErrorSummary…
+  composables/  useApiBase (URL de l'API), useDebouncedCallback
+  middleware/   auth (/compte), checkout (/commande)
+  plugins/      auth.server (utilisateur chargé côté serveur)
+  stores/       Pinia : cart, auth, checkout, compare, recentlyViewed (état + cookies, sans règle métier)
+  utils/        fonctions PURES, sans Vue ni Pinia : promotions, cart, checkout, reviews, catalog, compare…
+  types/        types exportés (dummyjson.ts : réponses de l'API, écrits à la main)
+tests/
+  unit/         Vitest sur les fonctions pures
+  e2e/          Playwright + fausse API DummyJSON (mock-api.mjs)
+  fixtures/     reviews.json (62 avis)
+```
+
+Principe : la logique métier (prix, promotions, listes, fusion, validation) vit dans `utils/` en fonctions pures testables ; les stores ne font qu'appeler ces fonctions et persister le résultat ; les composants n'affichent que.
+
+## Tests
+
+* **Vitest** (`npm run test:coverage`) : fonctions pures. Seuil imposé dans `vitest.config.ts` sur `app/utils/promotions.ts` : 90 % en lignes, branches **et fonctions** (la CI échoue en dessous). Les 8 scénarios de promotions de la semaine 1 passent toujours.
+* **Playwright** (`npm run test:e2e`, `tests/e2e/`) : lancé en CI sur le **build de production** (`node .output/server/index.mjs`). Parcours « invité → connexion → fusion du panier → commande » rempli **au clavier**, avec focus vérifié à chaque étape ; test d'erreur sur les identifiants invalides (`getByRole('alert')`) ; récapitulatif d'erreurs ; avis (URL, aucun appel réseau, e-mail absent du HTML). Sélecteurs par rôle et libellé.
+* **Fausse API** (`tests/e2e/mock-api.mjs`) : l'application est lancée avec `NUXT_PUBLIC_API_BASE=http://localhost:4010`, ce qui rend les tests déterministes (mêmes produits et stocks) et indépendants de `dummyjson.com`. Le panier du compte est en plus simulé dans le test avec `page.route()`. Limite assumée : ces tests ne détectent pas un changement de format de la vraie API ; la vérification sur `dummyjson.com` reste manuelle.
+
 ## Installation
 
 1. Cloner le dépôt.
 2. Installer les dépendances en tapant `npm install` dans le terminal.
+3. Pour les tests de bout en bout : `npx playwright install chromium`, puis `npm run build` et `npm run test:e2e` (ou `PW_CHROME_PATH=/chemin/vers/chrome` pour utiliser un Chrome déjà installé).
 
 ## Scripts utiles
 
@@ -128,6 +186,8 @@ Depuis le panier, « Passer commande » mène à un tunnel en 3 étapes : coordo
 * `npm run test` : Lancer les tests unitaires avec Vitest.
 * `npm run test:coverage` : Générer le rapport de couverture des tests.
 * `npm run build` : Compiler l'application pour la production.
+* `npm run test:e2e` : Tests de bout en bout Playwright (après `npm run build`).
+* `npm run lighthouse` : Rapports d'accessibilité Lighthouse (voir [docs/accessibilite.md](docs/accessibilite.md)).
 
 ## Conventions Git (GitFlow)
 
