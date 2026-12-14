@@ -4,6 +4,10 @@ import {
   computeCart,
   computePromoCodeDiscount,
   computeShippingCents,
+  FREE_SHIPPING_DETAIL,
+  FREE_SHIPPING_MIN_CENTS,
+  FREE_SHIPPING_SHORT,
+  NO_FREE_SHIPPING_CATEGORY,
   normalizePromoCode,
   type CartLine,
 } from '../../app/utils/promotions'
@@ -204,5 +208,21 @@ describe('utils/money', () => {
 
   it('formatCents formate en euros (fr-FR)', () => {
     expect(formatCents(1050).replace(/\s/g, ' ')).toBe('10,50 €')
+  })
+})
+
+describe('textes de livraison offerte (issue #54)', () => {
+  it('annoncent la même règle que le moteur : 80 € et hors mobilier', () => {
+    for (const text of [FREE_SHIPPING_SHORT, FREE_SHIPPING_DETAIL]) {
+      expect(text).toContain('80 €')
+      expect(text).toContain('hors mobilier')
+    }
+    expect(FREE_SHIPPING_MIN_CENTS).toBe(8000)
+    expect(NO_FREE_SHIPPING_CATEGORY).toBe('furniture')
+  })
+
+  it('le moteur applique bien cette règle', () => {
+    expect(computeShippingCents([line(1, 'laptops', 9000)], 9000)).toBe(0)
+    expect(computeShippingCents([line(1, 'furniture', 9000)], 9000)).toBe(490)
   })
 })
