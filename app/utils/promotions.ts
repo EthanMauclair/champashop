@@ -34,6 +34,14 @@ export const SHIPPING_CENTS = 490
 export const FREE_SHIPPING_MIN_CENTS = 8000
 export const NO_FREE_SHIPPING_CATEGORY = 'furniture'
 
+/**
+ * Textes affichés sur le site pour la livraison offerte. Une seule source pour
+ * l'accueil, le pied de page et les balises meta : ils annoncent tous la règle
+ * du moteur (dès 80 € après remises, jamais pour un panier contenant du mobilier).
+ */
+export const FREE_SHIPPING_SHORT = 'Livraison offerte dès 80 € (hors mobilier)'
+export const FREE_SHIPPING_DETAIL = 'Dès 80 € d\'achat, hors mobilier.'
+
 /** Résultat intermédiaire d'une règle de code promo. */
 interface PromoCodeResult {
   discount: AppliedDiscount | null

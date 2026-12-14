@@ -43,7 +43,7 @@
           <p class="site-footer__text">La boutique en ligne troyenne. Projet pédagogique, données fournies par DummyJSON.</p>
         </div>
         <ul class="site-footer__perks">
-          <li>Livraison offerte dès 80 €</li>
+          <li>{{ FREE_SHIPPING_SHORT }}</li>
           <li>−10 % dès 3 produits beauté</li>
           <li>Code <strong>TROYES10</strong> dès 50 € d'achat</li>
         </ul>
@@ -59,6 +59,7 @@
 <script setup lang="ts">
 import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
+import { FREE_SHIPPING_SHORT } from '~/utils/promotions'
 
 const auth = useAuthStore()
 const cart = useCartStore()
