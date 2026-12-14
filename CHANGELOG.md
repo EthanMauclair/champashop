@@ -3,6 +3,11 @@
 Toutes les évolutions notables de ChampaShop sont listées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.1] - 2026-12-14
+
+### Corrigé
+- Les textes de livraison offerte (bandeau de l'accueil, pied de page, balises meta) annoncent tous la règle réelle du moteur de promotions : dès 80 € d'achat, **hors mobilier** (#54). Les textes viennent d'une source unique (`FREE_SHIPPING_SHORT`, `FREE_SHIPPING_DETAIL` dans `app/utils/promotions.ts`) et un test vérifie leur cohérence avec le moteur.
+
 ## [1.0.0] - 2026-12-10
 
 Fonctionnalités de la semaine 3 : avis produits, tunnel de commande accessible, tests de bout en bout.
@@ -67,6 +72,7 @@ Première version : socle du projet et fonctionnalités de la semaine 1.
 ### Remarques
 - La PR #13 a été mergée par erreur dans `main` au lieu de `develop` ; elle a été refaite vers `develop` (#14). Cette release réaligne `main` sur `develop`.
 
+[1.0.1]: https://github.com/EthanMauclair/champashop/releases/tag/v1.0.1
 [1.0.0]: https://github.com/EthanMauclair/champashop/releases/tag/v1.0.0
 [0.2.0]: https://github.com/EthanMauclair/champashop/releases/tag/v0.2.0
 [0.1.0]: https://github.com/EthanMauclair/champashop/releases/tag/v0.1.0

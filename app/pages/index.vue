@@ -7,7 +7,7 @@
         <h1 id="hero-title" class="hero__title">Tout ce qu'il vous faut, <span>en quelques clics.</span></h1>
         <p class="hero__text">
           Beauté, maison, high-tech, épicerie : plus de 190 produits sélectionnés,
-          livrés chez vous et offerts dès 80 € d'achat.
+          livrés chez vous, avec la livraison offerte dès 80 € d'achat (hors mobilier).
         </p>
         <div class="hero__actions">
           <NuxtLink to="/produits" class="btn btn--primary">Voir le catalogue</NuxtLink>
@@ -23,7 +23,7 @@
       <ul class="perks">
         <li class="perk card">
           <p class="perk__title">Livraison offerte</p>
-          <p class="perk__text">Dès 80 € d'achat (hors mobilier).</p>
+          <p class="perk__text">{{ FREE_SHIPPING_DETAIL }}</p>
         </li>
         <li class="perk card">
           <p class="perk__title">−10 % beauté</p>
@@ -79,6 +79,7 @@
 import type { CatalogProduct } from '~/types/catalog'
 import type { Category, ProductsResponse } from '~/types/dummyjson'
 import { CATALOG_FIELDS } from '~/utils/catalog'
+import { FREE_SHIPPING_DETAIL } from '~/utils/promotions'
 
 const API_URL = `${useApiBase()}/products`
 const TOP_RATED_COUNT = 8
@@ -94,9 +95,9 @@ const { data: topRated, error: topError, refresh: refreshTop } = await useFetch<
 
 useSeoMeta({
   title: 'ChampaShop – La boutique en ligne troyenne',
-  description: 'Beauté, maison, high-tech et épicerie : plus de 190 produits, livraison offerte dès 80 €, −10 % dès 3 produits beauté.',
+  description: 'Beauté, maison, high-tech et épicerie : plus de 190 produits, livraison offerte dès 80 € (hors mobilier), −10 % dès 3 produits beauté.',
   ogTitle: 'ChampaShop – La boutique en ligne troyenne',
-  ogDescription: 'Plus de 190 produits, livraison offerte dès 80 € et code TROYES10.',
+  ogDescription: 'Plus de 190 produits, livraison offerte dès 80 € (hors mobilier) et code TROYES10.',
   ogType: 'website',
 })
 </script>
